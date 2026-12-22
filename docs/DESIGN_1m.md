@@ -15,9 +15,9 @@ Axes: X forward (dome at +X), Y port, Z up. Units: mm.
 | Length | about 1 m | 975 mm (tail x = -250 to dome tip x = 724.5) |
 | Width / height | | 423 mm across thrusters, 243 mm tall including skids |
 | Design depth | 20 m working (2 bar gauge) | Calculated margins in section 4 |
-| Mass | under 20 kg | 18.5 kg dry (estimate) |
-| Buoyancy | slightly positive, fails safe | +0.26 kg in fresh water. +0.73 kg in sea water, so add about 0.7 kg of lead to get back to about +0.1 kg |
-| Trim | CG directly below CB | CG is 0.5 mm from CB along the length, about 1° of pitch. BG = 26 mm |
+| Mass | under 20 kg | 19.6 kg dry (estimate) |
+| Buoyancy | slightly positive, fails safe | +0.18 kg in fresh water. +0.68 kg in sea water, so add about 0.6 kg of lead to get back to about +0.1 kg |
+| Trim | CG directly below CB | CG is 0.5 mm from CB along the length, about 1° of pitch. BG = about 24 mm |
 | Control | depth, heading, surge | 4x T200: 2 aft horizontal (surge, yaw) and 2 mid vertical (heave, roll) |
 | Service | open the hull in minutes | The rear cap, flange and electronics sled slide out as one unit |
 
@@ -34,6 +34,8 @@ Axes: X forward (dome at +X), Y port, Z up. Units: mm.
 | VF-04 | Skid rails (2) | HDPE | 680 long. They protect the dome and carry the ballast |
 | VF-05 | Lead ballast (2) | Lead | 250 x 31 x 20, about 1.76 kg each, slides along the skids for trim |
 | VF-06 | Tail fairing | ASA (printed) | Flooded cone with cable slots and flood holes. Held by 4 radial M4 screws |
+| VF-07 | Nose fairing ring | ASA (printed) | Tangent from the Ø194 rim onto the dome (r 70 to 97), leaves the Ø120 camera opening clear. 8x Ø10 access holes over the dome screws |
+| VF-08 | Collar and lip fairings (5) | ASA (printed) | 20° ramps ahead of and behind both collars and the flange lips, sitting on the tube with a 0.25 mm gap |
 | — | Syntactic foam trim block | Syntactic foam, about 0.4 g/cm³ | Top half of the tail, 420 cm³. Lifts the tail and raises the CB |
 | VE-01-03 | Electronics sled | 6061 plate, SS316 rods, PETG nose ring | Slides out with the rear cap |
 | VC-01 | Cables | | Routed from the penetrators, out through the fairing slots, to the thrusters. Tether exits through the tail |
@@ -43,8 +45,8 @@ Axes: X forward (dome at +X), Y port, Z up. Units: mm.
 **Bought parts:** 4x Blue Robotics T200 with ESCs, Raspberry Pi + Navigator (IMU, compass, barometer, running ArduSub/BlueOS), Bar30 depth sensor, 4S 15.6 Ah battery, leak sensor, camera, Ethernet tether, M10 penetrators, vent plug, O-rings, SS316 screws.
 
 ## 3. Checks in Fusion (2026-12-22)
-- **Interference analysis:** 0 collisions between Virion parts and the thrusters. The only overlaps are the O-rings, which are modeled uncompressed, so the overlap is their designed squeeze, plus contacts inside Blue Robotics' own thruster model.
-- **Mass and balance:** summed from every body's volume and material, plus estimates for the electronics (battery 1.15 kg, wiring 0.3 kg). Displaced volume is the sealed hull envelope (14.8 L) plus all external parts and foam (3.15 L) plus the thrusters (0.75 L). Result: 18.45 kg against 18.71 L displaced, which leaves +0.26 kg of buoyancy.
+- **Interference analysis:** 0 collisions between Virion parts and the thrusters, and 0 for the new fairings. The only overlaps are the O-rings, which are modeled uncompressed, so the overlap is their designed squeeze, plus contacts inside Blue Robotics' own thruster model.
+- **Mass and balance:** summed from every body's volume and material, plus estimates for the electronics (battery 1.15 kg, wiring 0.3 kg). Displaced volume is the sealed hull envelope (14.8 L) plus all external parts and foam (3.15 L) plus the thrusters (0.75 L). Result before the fairings: 18.45 kg against 18.71 L displaced (+0.26 kg). The fairings add 1.07 L of ASA (1.14 kg), giving 19.59 kg against 19.78 L, so +0.18 kg of buoyancy. Their centroid (x = 298 mm) sits almost exactly at the CB, so trim along the length is unchanged (CG 0.5 mm from CB). Because they sit on the axis, BG drops from 25.8 to about 24 mm.
 
 ## 4. Pressure calculations (hand calcs at 20 m, 0.2 MPa)
 
@@ -64,7 +66,10 @@ Axes: X forward (dome at +X), Y port, Z up. Units: mm.
 6. **What it can't do yet:** navigate on its own. GPS doesn't work underwater, so long-range autonomy needs a DVL or acoustic positioning. Pool tests use the tether.
 7. **Test plan before any depth claim:** a vacuum leak test through the vent at -0.5 bar for 15 min, then a pressure test to 1.5x (30 m equivalent), then pool trim and depth and heading hold.
 
+8. **Fairings from the CFD.** A first-pass axisymmetric CFD of the hull ([CFD.md](CFD.md)) showed the step from the dome up to the Ø194 rim separating the flow along most of the tube. A printed nose ring tangent to the dome plus 20° ramps on the collars and lips cut predicted hull drag from 7.9 N to 6.6 N at 1 m/s (17%). The ramps alone only gave 5%, so the nose ring does most of the work.
+
 ## 6. Open items
 - Verify O-ring glands (AS568-256 radial, -252 face) against the Parker ORD 5700 tables before machining.
 - Pick the actual penetrator model (M10 assumed) and the battery (1.15 kg assumed).
 - Collar clamp preload, and an FEA check of the arm plates under full T200 thrust.
+- Fairing retention: the collar and lip fairings are split rings; pick bonded or clip retention. Run the CFD again in 3D with the thrusters and skids.

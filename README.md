@@ -13,11 +13,12 @@ Virion v2 is a 1 m autonomous underwater vehicle, generated in Autodesk Fusion b
 | Pressure hull | 6061-T6 tube, 6 in ID, 1/8 in wall, 620 mm long, hard anodized |
 | Seals | 2 radial AS568-256 O-rings plus an AS568-252 face seal at each end |
 | Front | Cast acrylic hemispherical dome with camera opening |
+| Fairings | Printed ASA nose ring and tapered collar and lip fairings, added after the CFD |
 | Propulsion | 4x Blue Robotics T200: 2 aft (surge, yaw), 2 mid (heave, roll) |
 | Electronics | Raspberry Pi + Navigator (ArduSub / BlueOS), Bar30 depth sensor, 4S 15.6 Ah battery, Ethernet tether |
 | Design depth | 20 m working |
-| Mass (calculated) | 18.45 kg dry, +0.26 kg buoyant in fresh water |
-| Trim (calculated) | CG 0.5 mm from CB along the length, BG 26 mm |
+| Mass (calculated) | 19.6 kg dry, +0.18 kg buoyant in fresh water |
+| Trim (calculated) | CG 0.5 mm from CB along the length, BG about 24 mm |
 
 ## Exploded view
 
@@ -40,7 +41,7 @@ Fusion interference analysis shows 0 collisions between the Virion parts and the
 
 ![CFD velocity field at 1 m/s](renders/Virion_v2_CFD_velocity_1ms.png)
 
-An axisymmetric RANS model of the hull (OpenFOAM, k-omega SST) predicts **7.9 N of hull drag at 1 m/s** (2.0 N at 0.5 m/s, 17.8 N at 1.5 m/s), and a finer mesh changed it by 0.6%. The step where the dome meets its rim separates the flow along most of the tube. A nose ring tangent to the dome plus tapered collar fairings cut hull drag by 17%. With the thrusters, frame and skids added by hand estimate, the whole vehicle comes to about 27 N at 1 m/s, about a quarter of the two aft T200s' bollard thrust. Full method, limits and numbers: [docs/CFD.md](docs/CFD.md).
+An axisymmetric RANS model of the hull (OpenFOAM, k-omega SST) predicts **7.9 N of hull drag at 1 m/s** (2.0 N at 0.5 m/s, 17.8 N at 1.5 m/s), and a finer mesh changed it by 0.6%. The step where the dome meets its rim separates the flow along most of the tube. A nose ring tangent to the dome plus tapered collar fairings cut hull drag by 17%, so both are now part of the design (the hero render shows them). With the thrusters, frame and skids added by hand estimate, the whole vehicle comes to about 27 N at 1 m/s, about a quarter of the two aft T200s' bollard thrust. Full method, limits and numbers: [docs/CFD.md](docs/CFD.md).
 
 ## Repo layout
 
@@ -60,7 +61,7 @@ vendor/README.md             where to get the Blue Robotics T200 CAD
 
 1. Install [Fusion MCP](https://github.com/Dattam327/fusion-mcp) and turn scripts on.
 2. Optional: download the T200 STEP from Blue Robotics (see `vendor/README.md`) and set `T200_STEP` at the top of the script. Without it, simple thruster envelopes are used.
-3. Ask Claude: "new_design, then run_script with scripts/build_virion_v2_1m.py, timeout 300".
+3. Through Fusion MCP, run `new_design`, then `run_script` with `scripts/build_virion_v2_1m.py` (timeout 300).
 
 ## Next steps
 

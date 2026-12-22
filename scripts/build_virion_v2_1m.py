@@ -331,6 +331,34 @@ foam = c.features.revolveFeatures.add(fi).bodies.item(0); foam.name = "Syntactic
 BODY_MAT.append((foam, "petg"))
 
 # =========================================================
+# 3b. Hydrodynamic fairings (ASA). From the first-pass CFD: the dome-to-rim step
+#     separated the flow along the tube; a nose ring tangent to the dome plus 20 deg
+#     ramps on the collars and flange lips cut hull drag about 17% at 1 m/s.
+# =========================================================
+hyd = new_comp("6 Hydro fairings (ASA)")
+G = TUBE_OD / 2 + 0.25                     # sits on the tube with a 0.25 mm gap
+T20 = math.tan(math.radians(20.0))
+RN = DOME_R + 0.2                          # nose ring rests on the dome with 0.2 mm gap
+XN = x_r1 + 0.2
+th0 = math.acos(RN / (LIP_OD / 2))         # tangent point from the rim corner onto the dome
+nose = [(XN, LIP_OD / 2), (XN + RN * math.sin(th0), RN * math.cos(th0))]
+nose += [(XN + RN * math.sin(a), RN * math.cos(a)) for a in [th0 * (1 - k / 10.0) for k in range(1, 11)]]
+ring_n = revolve_x(hyd, nose, "VF-07 Nose fairing ring", "asa")
+cut(hyd, 0, XN, lambda sk: [circle(sk, XN, u, v, 10.0) for u, v in ring_pts(BOLT_PCD, BOLT_N)], ring_n, depth=60)  # dome screw access
+lr, cr = (LIP_OD / 2 - G) / T20, (COLLAR_OD / 2 - G) / T20
+revolve_x(hyd, [(TUBE_LEN - lr, G), (TUBE_LEN - 0.2, G), (TUBE_LEN - 0.2, LIP_OD / 2)], "VF-08 Front lip fairing", "asa")
+for cx in COLLARS:
+    a, b = cx - COLLAR_W / 2, cx + COLLAR_W / 2
+    revolve_x(hyd, [(b + 0.2, COLLAR_OD / 2), (b + 0.2, G), (b + cr, G)], "VF-08 Collar fairing x%d fwd" % cx, "asa")
+    if a - cr > 0:
+        revolve_x(hyd, [(a - cr, G), (a - 0.2, G), (a - 0.2, COLLAR_OD / 2)], "VF-08 Collar fairing x%d aft" % cx, "asa")
+    else:   # rear collar: one filler ring between the rear flange lip and the collar
+        xm = (LIP_OD / 2 - COLLAR_OD / 2 + a * T20) / (2 * T20)
+        revolve_x(hyd, [(0.2, G), (a - 0.2, G), (a - 0.2, COLLAR_OD / 2 - T20 * 0.2), (xm, LIP_OD / 2 - T20 * xm), (0.2, LIP_OD / 2 - T20 * 0.2)],
+                  "VF-08 Rear lip to collar filler", "asa")
+log.append("hydro fairings: %d bodies" % hyd.bRepBodies.count)
+
+# =========================================================
 # 4. Electronics sled and bought parts inside the hull
 # =========================================================
 sled = new_comp("4 Electronics sled")
