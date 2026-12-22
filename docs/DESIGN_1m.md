@@ -1,6 +1,6 @@
 # Virion v2 (1 m): design package
 
-A 1 m AUV designed in Autodesk Fusion, with Claude driving Fusion through [Fusion MCP](https://github.com/Dattam327/fusion-mcp). Ratings below are design targets and hand-calculated values. This is a new design from 2026-12-22, separate from the original Virion that started in June 2025.
+A 1 m AUV generated in Autodesk Fusion through [Fusion MCP](https://github.com/Dattam327/fusion-mcp). Ratings below are design targets and hand-calculated values. This is a new design from 2026-12-22, separate from the original Virion that started in June 2025.
 
 Files:
 - Renders: `../renders/Virion_v2_hero.png`, `../renders/Virion_v2_exploded.png`

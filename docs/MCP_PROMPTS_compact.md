@@ -2,7 +2,7 @@
 
 For the 1 m production-style version, use `../scripts/build_virion_v2_1m.py` and see DESIGN_1m.md.
 
-Use these when `run_script` is off (scripts_enabled = false). Each part becomes its own design: paste the prompt into Claude with Fusion MCP connected, check it with a screenshot, then export a STEP file. Assemble the parts in Fusion with joints afterward. All dimensions are in mm. See DESIGN.md for the reasons behind each one.
+Use these when `run_script` is off (scripts_enabled = false). Each part becomes its own design: send the prompt through an MCP client with Fusion MCP connected, check it with a screenshot, then export a STEP file. Assemble the parts in Fusion with joints afterward. All dimensions are in mm. See DESIGN.md for the reasons behind each one.
 
 If scripts are on, skip this file. Instead ask: "new_design, then run_script with build_virion_v2_compact.py, timeout 300". That builds every part in assembly position.
 

@@ -2,7 +2,7 @@
 #
 # How to run with Fusion MCP:
 #   1. Start Fusion with FUSION_MCP_ALLOW_SCRIPTS=1, run the FusionMCP add-in.
-#   2. Ask Claude: "new_design, then run_script with the contents of build_virion_v2_compact.py"
+#   2. Through Fusion MCP: new_design, then run_script with the contents of build_virion_v2_compact.py
 #      (timeout_s 300). It prints a parts report when done.
 # Or paste into Fusion's own Scripts editor: wrap the body in run(context) and
 # define app/design/root yourself (see bottom of file).
