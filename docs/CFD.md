@@ -32,7 +32,7 @@ A first-pass prediction of drag, run on the hull. Pool or tow tests are what val
 | 20° ramps on the collars and lip steps | 7.53 N | -5% |
 | Same, plus a nose ring tangent to the dome (r 70 to 97, keeps the Ø120 camera opening clear) | 6.56 N | -17% |
 
-The last variant is now in the design (parts VF-07 and VF-08). The whole-vehicle table below is for the design as it was before the fairings, so the hull share drops by about 1.3 N at 1 m/s with them.
+The last variant is now in the design (parts VF-07 and VF-08). Hull-only means the 17% is of hull drag: against the whole-vehicle estimate below (about 27 N at 1 m/s) the 1.3 N saving is about 5%. The whole-vehicle table below is for the design as it was before the fairings, so the hull share drops by about 1.3 N at 1 m/s with them.
 
 ## Whole vehicle (CFD hull + friction allowance + hand-estimated appendages)
 

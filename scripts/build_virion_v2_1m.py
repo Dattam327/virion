@@ -328,7 +328,7 @@ poly(skf, [(-150, 0, 20), (-95, 0, 20), (-95, 0, rin(-95) - 2), (-150, 0, rin(-1
 fi = c.features.revolveFeatures.createInput(skf.profiles.item(0), c.xConstructionAxis, NEW)
 fi.setAngleExtent(True, VI.createByString("90 deg"))
 foam = c.features.revolveFeatures.add(fi).bodies.item(0); foam.name = "Syntactic foam trim block"
-BODY_MAT.append((foam, "petg"))
+BODY_MAT.append((foam, "foam"))
 
 # =========================================================
 # 3b. Hydrodynamic fairings (ASA). From the first-pass CFD: the dome-to-rim step
@@ -496,12 +496,13 @@ MATS = {
     "lead":     (("lead",), (("lead",), ("steel", "cast"), ("iron",))),
     "asa":      (("abs",), (("plastic", "glossy", "yellow"), ("paint", "yellow"), ("plastic", "yellow"), ("yellow",))),
     "petg":     (("abs",), (("plastic", "white"),)),
+    "foam":     (None, (("plastic", "matte", "white"), ("plastic", "white"))),   # syntactic foam, ~0.40 g/cm3 (no Fusion library match)
     "pcb":      (None, (("plastic", "green"), ("pcb",), ("plastic", "black"))),
     "battery":  (None, (("plastic", "matte", "blue"), ("plastic", "blue"))),
     "cable":    (("rubber",), (("rubber", "black"), ("plastic", "matte", "black"))),
 }
 DENS = {"al_hull": 2.70, "al": 2.70, "al_black": 2.70, "steel": 8.0, "acrylic": 1.19, "rubber": 1.25, "hdpe": 0.95,
-        "lead": 11.34, "asa": 1.07, "petg": 1.27, "pcb": None, "battery": None, "cable": 1.4}
+        "lead": 11.34, "asa": 1.07, "petg": 1.27, "foam": 0.40, "pcb": None, "battery": None, "cable": 1.4}
 cache = {}
 for key, (mwords, awords) in MATS.items():
     mt = find_material(mwords) if mwords else None

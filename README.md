@@ -2,11 +2,11 @@
 
 ![Virion v2 hero render](renders/Virion_v2_hero.png)
 
-Virion v2 is a 1 m autonomous underwater vehicle design: a 6061 pressure hull, acrylic dome, four Blue Robotics T200 thrusters and an ArduSub electronics stack, sized for 20 m working depth. The whole design is code: one parametric build spec generates, checks and exports the full assembly through [Fusion MCP](https://github.com/Dattam327/fusion-mcp).
+Virion v2 is a 1 m autonomous underwater vehicle design: a 6061 pressure hull, acrylic dome, four Blue Robotics T200 thrusters and an ArduSub electronics stack, sized for 20 m working depth. The whole design is code: a parametric build spec generates the full assembly through [Fusion MCP](https://github.com/Dattam327/fusion-mcp), and a check script verifies and exports it.
 
 ## How it works
 
-`scripts/build_virion_v2_1m.py` defines every part by coordinates: hull, seal glands, hole patterns, frame, thruster mounts and ballast. Run through Fusion MCP, it builds the assembly in a new Fusion document, then checks it (volumes against hand calculations, interference analysis, mass and balance) and exports it. The hull shape was then run through an axisymmetric OpenFOAM model (`cfd/`), and the fairings it suggested were added back into the build script.
+`scripts/build_virion_v2_1m.py` defines every part by coordinates: hull, seal glands, hole patterns, frame, thruster mounts and ballast. Run through Fusion MCP, it builds the assembly in a new Fusion document. `scripts/check_virion_v2_1m.py` then runs on that document: Fusion interference analysis on every body, mass, CG, displaced volume and CB from each body's volume and centroid (with its own density table), body volumes against hand calculations, and .f3d/STEP export. The hull shape was then run through an axisymmetric OpenFOAM model (`cfd/`), and the fairings it suggested were added back into the build script.
 
 ## Results
 
@@ -23,8 +23,8 @@ Virion v2 is a 1 m autonomous underwater vehicle design: a 6061 pressure hull, a
 | Propulsion | 4x Blue Robotics T200: 2 aft (surge, yaw), 2 mid (heave, roll) |
 | Electronics | Raspberry Pi + Navigator (ArduSub / BlueOS), Bar30 depth sensor, 4S 15.6 Ah battery, Ethernet tether |
 | Design depth | 20 m working |
-| Mass (calculated) | 19.6 kg dry, +0.18 kg buoyant in fresh water |
-| Trim (calculated) | CG 0.5 mm from CB along the length, BG about 24 mm |
+| Mass (calculated) | 19.7 kg dry, +0.11 kg buoyant in fresh water (+0.60 kg in sea water) |
+| Trim (calculated) | CG 0.8 mm aft of CB (about 2° nose-up, trimmed by sliding the lead about 5 mm forward), BG 24.5 mm |
 
 ### Exploded view
 
@@ -41,13 +41,13 @@ The rear end cap, flange and electronics sled slide out of the hull as one unit,
 | Rear cap | Flat plate over the seal | 8.2 MPa | about 34x |
 | Dome | Sphere buckling, 0.365E(t/R)² | 6.2 MPa | about 6x with a 0.2 knockdown |
 
-Fusion interference analysis shows 0 collisions between the Virion parts and the thrusters (the only overlaps are the O-rings, modeled uncompressed, so the overlap is their designed squeeze).
+The check script's interference analysis finds 100 overlaps and 0 collisions: the overlaps are O-rings (modeled uncompressed, so the overlap is their designed squeeze), contacts inside Blue Robotics' own thruster model, and the 4 thruster cables ending in the T200 cable entries. The hull tube, lead bars and skids match their hand-calculated volumes (the skids differ by 0.36%, which is their two bolt holes).
 
 ### First-pass CFD
 
 ![CFD velocity field at 1 m/s](renders/Virion_v2_CFD_velocity_1ms.png)
 
-An axisymmetric RANS model of the hull (OpenFOAM, k-omega SST) predicts **7.9 N of hull drag at 1 m/s** (2.0 N at 0.5 m/s, 17.8 N at 1.5 m/s), and a finer mesh changed it by 0.6%. The step where the dome meets its rim separates the flow along most of the tube. A nose ring tangent to the dome plus tapered collar fairings cut hull drag by 17%, so both are now part of the design (the hero render shows them). With the thrusters, frame and skids added by hand estimate, the whole vehicle comes to about 27 N at 1 m/s, about a quarter of the two aft T200s' bollard thrust. Full method, limits and numbers: [docs/CFD.md](docs/CFD.md).
+An axisymmetric RANS model of the hull (OpenFOAM, k-omega SST) predicts **7.9 N of hull drag at 1 m/s** (2.0 N at 0.5 m/s, 17.8 N at 1.5 m/s), and a finer mesh changed it by 0.6%. The step where the dome meets its rim separates the flow along most of the tube. A nose ring tangent to the dome plus tapered collar fairings cut hull drag by 17% (7.9 N to 6.6 N), so both are now part of the design (the hero render shows them). With the thrusters, frame and skids added by hand estimate, the whole vehicle comes to about 27 N at 1 m/s before the fairings, so the 1.3 N they save is about 5% of total drag: the thrusters and frame, not the hull, dominate. That total is about a quarter of the two aft T200s' bollard thrust. Full method, limits and numbers: [docs/CFD.md](docs/CFD.md).
 
 ## Repo layout
 
@@ -58,6 +58,7 @@ docs/MCP_PROMPTS_compact.md  part-by-part Fusion MCP prompts for the compact var
 docs/CFD.md                  first-pass CFD: setup, drag results, faired variants, limits
 cfd/                         mesh generator and OpenFOAM case for the hull CFD
 scripts/build_virion_v2_1m.py       builds the full 1 m assembly in a new Fusion document
+scripts/check_virion_v2_1m.py       interference, mass/CG/CB, hand-calc volume checks and export on the built model
 scripts/build_virion_v2_compact.py  builds the 0.5 m variant
 renders/                     hero and exploded renders
 vendor/README.md             where to get the Blue Robotics T200 CAD
@@ -68,6 +69,7 @@ vendor/README.md             where to get the Blue Robotics T200 CAD
 1. Install [Fusion MCP](https://github.com/Dattam327/fusion-mcp) and turn scripts on.
 2. Optional: download the T200 STEP from Blue Robotics (see `vendor/README.md`) and set `T200_STEP` at the top of the script. Without it, simple thruster envelopes are used.
 3. Through Fusion MCP, run `new_design`, then `run_script` with `scripts/build_virion_v2_1m.py` (timeout 300).
+4. Then `run_script` with `scripts/check_virion_v2_1m.py` (timeout 300) to print the checks and export .f3d/STEP.
 
 ## Next steps
 
