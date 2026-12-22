@@ -16,7 +16,7 @@ Axes: X forward (dome at +X), Y port, Z up. Units: mm.
 | Width / height | | 423 mm across thrusters, 243 mm tall including skids |
 | Design depth | 20 m working (2 bar gauge) | Calculated margins in section 4 |
 | Mass | under 20 kg | 19.7 kg dry (estimate) |
-| Buoyancy | slightly positive, fails safe | +0.11 kg in fresh water. +0.60 kg in sea water, so add about 0.5 kg of lead to get back to about +0.1 kg |
+| Buoyancy | slightly positive, fails safe | +0.11 kg in fresh water (assumption range -0.58 to +0.43 kg, see below). +0.60 kg in sea water, so add about 0.55 kg of lead to get back to about +0.1 kg |
 | Trim | CG directly below CB | CG directly under CB along the length (0.0 mm) after moving the lead 5 mm forward. BG = 24.5 mm |
 | Control | depth, heading, surge | 4x T200: 2 aft horizontal (surge, yaw) and 2 mid vertical (heave, roll) |
 | Service | open the hull in minutes | The rear cap, flange and electronics sled slide out as one unit |
@@ -31,7 +31,7 @@ Axes: X forward (dome at +X), Y port, Z up. Units: mm.
 | VH-04 | Front dome | Cast acrylic | Hemisphere R82.5 x 6 mm, integral Ø194 x 10 rim, Ø120 camera opening |
 | VF-01 | Hull collars (2) | 6061, black anodized | Split clamp ring with an M5 clamp bolt, side pads for the thruster arms and a keel pad for the skids. At x = 50 and 280 |
 | VF-02/03 | Thruster arms (4) | 6061, 10 mm, black anodized | Bolt to the collar pads with 4x M5 countersunk screws. The T200 bolts to the outer face |
-| VF-04 | Skid rails (2) | HDPE | 680 long. They protect the dome and carry the ballast |
+| VF-04 | Skid rails (2) | HDPE | 670 x 20 x 25 (x = 10 to 680). They protect the dome and carry the ballast |
 | VF-05 | Lead ballast (2) | Lead | 250 x 31 x 20, about 1.76 kg each, slides along the skids for trim |
 | VF-06 | Tail fairing | ASA (printed) | Flooded cone with cable slots and flood holes. Held by 4 radial M4 screws |
 | VF-07 | Nose fairing ring | ASA (printed) | Tangent from the Ø194 rim onto the dome (r 70 to 97), leaves the Ø120 camera opening clear. 8x Ø10 access holes over the dome screws |
@@ -45,8 +45,9 @@ Axes: X forward (dome at +X), Y port, Z up. Units: mm.
 **Bought parts:** 4x Blue Robotics T200 with ESCs, Raspberry Pi + Navigator (IMU, compass, barometer, running ArduSub/BlueOS), Bar30 depth sensor, 4S 15.6 Ah battery, leak sensor, camera, Ethernet tether, M10 penetrators, vent plug, O-rings, SS316 screws.
 
 ## 3. Checks in Fusion (2026-12-22)
-- **Interference analysis** (`scripts/check_virion_v2_1m.py`): 100 overlaps, 0 collisions. The overlaps are the O-rings (modeled uncompressed, so the overlap is their designed squeeze), contacts inside Blue Robotics' own thruster model, and the 4 thruster cables ending in the T200 cable entries.
-- **Mass and balance** (`scripts/check_virion_v2_1m.py`): mass from each body's volume and centroid with the script's density table (6061 2.70, lead 11.34, HDPE 0.95, ASA 1.07, PETG 1.27, syntactic foam 0.40 g/cm³), plus fixed estimates for bought parts (battery 1.15 kg, Pi + Navigator 0.10 kg, ESCs 0.12 kg, wiring 0.30 kg, each T200 344 g in air and 188 cm³ displaced). Displaced volume is the sealed hull envelope (14.81 L) plus every external part. Result: 19.68 kg against 19.79 L, so +0.11 kg in fresh water. CG and CB both at x 301.3 mm, BG 24.5 mm. Before the last lead move the CG was 0.8 mm aft of the CB (about 2° nose-up); moving both lead bars 5 mm forward (x 420 to 670) levels it.
+- **Interference analysis** (`scripts/check_virion_v2_1m.py`): Fusion's interference analysis finds 100 overlaps. The check script treats an overlap as expected only if it matches a named rule: an O-ring against its own gland or sealing face, at most 20% of the O-ring's volume (8 overlaps, largest 492 mm³, the designed squeeze of an uncompressed ring); two bodies of Blue Robotics' thruster model inside the same thruster (88); and each thruster cable entering its own thruster only, at most 600 mm³ (4, largest 423 mm³). Anything else is reported as a collision, and there are 0.
+- **Mass and balance** (`scripts/check_virion_v2_1m.py`): mass from each body's volume and centroid with the script's density table (6061 2.70, lead 11.34, HDPE 0.95, ASA 1.07, PETG 1.27, syntactic foam 0.40 g/cm³), plus fixed estimates for bought parts (battery 1.15 kg, Pi + Navigator 0.10 kg, ESCs 0.12 kg, wiring 0.30 kg, each T200 344 g in air and 188 cm³ displaced). Displaced volume is the sealed hull envelope (14.81 L) plus every external part. Result: 19.68 kg against 19.79 L, so +0.11 kg in fresh water. CG and CB both at x 301.3 mm, BG 24.5 mm. The script writes these to `../results/check_v2_1m.json`, which `../scripts/hand_calcs.py` reads.
+- **Buoyancy uncertainty** (`scripts/hand_calcs.py`, section 5; every range is an assumption): battery ±150 g (not chosen), wiring ±100 g, other electronics ±20%, tube wall ±5% (±130 g), prints ±5% (±64 g), lead ±2%, foam ±0.05 g/cm³; biases +70 g screw shanks (only heads are modeled), +30 g adhesive and sealant, +20 g anodize, and +59 g from 25 °C pool water (0.997 g/cm³). Expected margin -71 g; range -576 to +434 g (biases ± 2 × root-sum-square, each range taken as one standard deviation). The +108 g margin does not cover that, so the plan is to weigh the built vehicle and trim the lead: removing about 0.74 kg of the 3.5 kg covers the low end with +100 g left, and the bars then slide to re-level. Before the last lead move the CG was 0.8 mm aft of the CB (about 2° nose-up); moving both lead bars 5 mm forward (x 420 to 670) levels it.
 - **Volumes against hand calculations:** hull tube 962.11 cm³ both ways, lead bars 155.00 cm³, skids 333.8 against 335.0 cm³ (the two M5 holes).
 
 ## 4. Pressure calculations (hand calcs at 20 m, 0.2 MPa)

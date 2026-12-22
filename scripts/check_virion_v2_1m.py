@@ -1,17 +1,20 @@
 # Virion v2 (1 m): verification pass on the assembly built by build_virion_v2_1m.py.
 #
 # Run with Fusion MCP run_script (timeout 300) on the open Virion document. It:
-#   1. runs Fusion's interference analysis on every body and sorts the results into
-#      expected overlaps (O-ring squeeze, contacts inside the vendor T200 model) and real collisions,
+#   1. runs Fusion's interference analysis on every body; an overlap counts as expected only if it
+#      matches a named rule below (body pair, location and volume limit), everything else is a collision,
 #   2. sums mass, centre of gravity, displaced volume and centre of buoyancy from the body
 #      volumes and centroids, using the density table below (not Fusion's material assignments),
 #   3. compares a few body volumes with hand calculations,
-#   4. exports .f3d and .STEP to OUT_DIR (set OUT_DIR = None to skip).
+#   4. exports .f3d and .STEP to OUT_DIR (set OUT_DIR = None to skip),
+#   5. writes the results to RESULTS_JSON (and prints them) for scripts/hand_calcs.py to read.
+#      Copy that file to results/check_v2_1m.json in the repo.
 # Axes: X forward, Y port, Z up. Lengths in mm, masses in g.
 
-import adsk.core, adsk.fusion, math, os
+import adsk.core, adsk.fusion, math, os, json, datetime
 
 OUT_DIR = "~/Documents/FusionMCP/exports/virion_v2"
+RESULTS_JSON = "~/Documents/FusionMCP/exports/virion_v2/check_v2_1m.json"
 RHO_FRESH, RHO_SEA = 1.000, 1.025          # g/cm3
 
 # density (g/cm3) by body-name keyword, first match wins
@@ -54,25 +57,72 @@ for o in root.allOccurrences:
         bodies.append(b)
 
 # ---------- 1. interference ----------
+# Every overlap is a collision unless it matches one of these named rules:
+#   ORING_RULES: (O-ring name prefix, other body, O-ring's component must contain) -> the designed squeeze.
+#     The overlap may be at most ORING_MAX_FRAC of that O-ring's own volume (observed: 7 to 11%).
+#   Inside one T200: two bodies of Blue Robotics' model whose overlap lies inside the same thruster's
+#     bounding box (the vendor model's own internal contacts).
+#   Cable end: "Cable <aft|mid> <port|stbd>" against a body of the matching thruster only (port = +Y,
+#     aft thrusters at x < 150 mm), at most CABLE_MAX_MM3.
+ORING_RULES = [("O-ring AS568-256", "Hull tube 6061-T6", "Flange"),
+               ("O-ring AS568-252", "Flange rear", "Flange rear"),
+               ("O-ring AS568-252", "Flange front", "Flange front"),
+               ("O-ring AS568-252", "Rear end cap 6061-T6", "Flange rear"),
+               ("O-ring AS568-252", "Front dome cast acrylic", "Flange front")]
+ORING_MAX_FRAC = 0.20
+CABLE_MAX_MM3 = 600.0
+
 col = adsk.core.ObjectCollection.create()
 for o in root.allOccurrences:
     for b in o.bRepBodies: col.add(b)
 ii = design.createInterferenceInput(col); ii.areCoincidentFacesIncluded = False
 res = design.analyzeInterference(ii)
 vendor_comps = {o.component.name for o in root.allOccurrences if "Blue Robotics T200" in o.fullPathName}
-expected, cable_ends, real = 0, 0, []
+t200_boxes = [o.boundingBox for o in root.allOccurrences if o.component.name == "Blue Robotics T200"]
+
+def inside(bb, box, tol=0.01):
+    return all(getattr(box.minPoint, k) - tol <= getattr(bb.minPoint, k) and getattr(bb.maxPoint, k) <= getattr(box.maxPoint, k) + tol
+               for k in "xyz")
+
+def which_t200(bb):
+    for i, box in enumerate(t200_boxes):
+        if inside(bb, box): return i
+    return None
+
+def oring_rule(a, b, v_mm3):
+    for ring, other in ((a, b), (b, a)):
+        for prefix, other_name, comp_has in ORING_RULES:
+            if ring.name.startswith(prefix) and other.name == other_name and comp_has in ring.parentComponent.name:
+                return v_mm3 <= ORING_MAX_FRAC * ring.volume * 1000.0
+    return False
+
+def cable_rule(a, b, bb, v_mm3):
+    for cab, other in ((a, b), (b, a)):
+        if not cab.name.startswith("Cable ") or other.parentComponent.name not in vendor_comps: continue
+        k = which_t200(bb)
+        if k is None or v_mm3 > CABLE_MAX_MM3: return False
+        box = t200_boxes[k]; cy = (box.minPoint.y + box.maxPoint.y) / 2; cx = (box.minPoint.x + box.maxPoint.x) * 5
+        side_ok = ("port" in cab.name) == (cy > 0)
+        loc_ok = ("aft" in cab.name) == (cx < 150.0)
+        return side_ok and loc_ok
+    return False
+
+counts = {"O-ring squeeze": 0, "inside one T200 model": 0, "cable end in its thruster": 0}
+worst = {k: 0.0 for k in counts}
+real = []
 for i in range(res.count):
     r = res.item(i); a, b = r.entityOne, r.entityTwo
+    ib = r.interferenceBody; v = ib.volume * 1000.0; bb = ib.boundingBox
     va, vb = a.parentComponent.name in vendor_comps, b.parentComponent.name in vendor_comps
-    if "O-ring" in a.name or "O-ring" in b.name or (va and vb):
-        expected += 1
-    elif (va or vb) and ("Cable" in a.name or "Cable" in b.name):
-        cable_ends += 1
+    if oring_rule(a, b, v): k = "O-ring squeeze"
+    elif va and vb and which_t200(bb) is not None: k = "inside one T200 model"
+    elif cable_rule(a, b, bb, v): k = "cable end in its thruster"
     else:
-        real.append("%s <-> %s (%.3f cm3)" % (a.name, b.name, r.interferenceBody.volume))
-print("INTERFERENCE: %d overlaps: %d expected (O-ring squeeze, contacts inside the vendor T200 model), "
-      "%d thruster cables ending in the T200 cable entry, %d collisions" % (res.count, expected, cable_ends, len(real)))
-for s in real: print("  COLLISION " + s)
+        real.append({"a": a.name, "b": b.name, "volume_mm3": round(v, 1)}); continue
+    counts[k] += 1; worst[k] = max(worst[k], v)
+print("INTERFERENCE: %d overlaps; matched named rules: %s; %d collisions" % (
+    res.count, ", ".join("%d %s (largest %.0f mm3)" % (counts[k], k, worst[k]) for k in counts), len(real)))
+for c in real: print("  COLLISION %s <-> %s (%.1f mm3)" % (c["a"], c["b"], c["volume_mm3"]))
 
 # ---------- 2. mass and balance ----------
 M = 0.0; Mm = [0.0, 0.0, 0.0]; V = 0.0; Vm = [0.0, 0.0, 0.0]; unknown = []
@@ -127,3 +177,22 @@ if OUT_DIR:
     ok1 = em.execute(em.createFusionArchiveExportOptions(base + ".f3d"))
     ok2 = em.execute(em.createSTEPExportOptions(base + ".step"))
     print("EXPORT: f3d %s, step %s -> %s" % (ok1, ok2, out))
+
+# ---------- 5. results file for scripts/hand_calcs.py ----------
+doc = adsk.core.Application.get().activeDocument
+results = {
+    "generated": datetime.datetime.now().isoformat(timespec="seconds"),
+    "document": doc.name,
+    "document_version": doc.dataFile.versionNumber if doc.dataFile else None,
+    "mass_g": round(M, 1), "displaced_cm3": round(V, 1), "envelope_cm3": round(ve, 1),
+    "cg_mm": [round(c, 2) for c in cg], "cb_mm": [round(c, 2) for c in cb],
+    "lead_g": round(sum(11.34 * b.volume for b in bodies if b.name.startswith("Lead ballast bar")), 1),
+    "fixed_mass_g": FIXED_MASS, "wiring_g": WIRING_G, "t200_count": len(t200),
+    "interference": {"overlaps": res.count, "matched": counts, "largest_mm3": {k: round(v, 1) for k, v in worst.items()},
+                     "collisions": real},
+}
+if RESULTS_JSON:
+    path = os.path.expanduser(RESULTS_JSON); os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f: json.dump(results, f, indent=2)
+    print("RESULTS: " + path)
+print("RESULTS_JSON_BEGIN"); print(json.dumps(results, indent=2)); print("RESULTS_JSON_END")

@@ -34,7 +34,7 @@ Virion v2 is the design of a 1 m underwater vehicle: a 6061 pressure hull, acryl
 | Propulsion | 4x Blue Robotics T200: 2 aft (surge, yaw), 2 mid (heave, roll) |
 | Electronics | Raspberry Pi + Navigator (ArduSub / BlueOS), Bar30 depth sensor, 4S 15.6 Ah battery, Ethernet tether |
 | Design depth | 20 m working |
-| Mass (calculated) | 19.7 kg dry, +0.11 kg buoyant in fresh water (+0.60 kg in sea water) |
+| Mass (calculated) | 19.7 kg dry, +0.11 kg buoyant in fresh water (+0.60 kg in sea water). Assumption range -0.58 to +0.43 kg, covered by trimming the lead |
 | Trim (calculated) | CG directly under CB along the length (0.0 mm), BG 24.5 mm |
 
 ### Exploded view
@@ -45,7 +45,9 @@ The rear end cap, flange and electronics sled slide out of the hull as one unit,
 
 ### Hand calculations at 20 m (0.2 MPa)
 
-All of these come from `python3 scripts/hand_calcs.py`, which also prints the O-ring squeeze and fill, buoyancy and trim sensitivities and the drag build-up.
+All of these come from `python3 scripts/hand_calcs.py`, which also prints the O-ring squeeze and fill, buoyancy and trim sensitivities, the drag build-up and a buoyancy uncertainty budget. It reads mass, displacement, CG and CB from `results/check_v2_1m.json`, the file the check script writes, so the hand calculations follow the model.
+
+**Buoyancy margin.** +0.11 kg is 0.55% of the vehicle's mass, so it is smaller than the uncertainty in the estimate. With assumed ranges for the battery, wiring, electronics, tube wall, prints, lead and foam, plus estimated biases for screw shanks, adhesive, anodize and 25 °C pool water, the expected margin is -0.07 kg and the range is -0.58 to +0.43 kg. The design does not rely on the margin: the vehicle gets weighed once built and the 3.5 kg of lead is trimmed to suit (up to about 0.74 kg removed at the low end), then slid along the skids to re-level.
 
 | Part | Check | Calculated | Margin |
 |---|---|---|---|
@@ -54,7 +56,7 @@ All of these come from `python3 scripts/hand_calcs.py`, which also prints the O-
 | Rear cap | Flat plate over the seal | 8.2 MPa | about 34x |
 | Dome | Sphere buckling, 0.365E(t/R)² | 6.2 MPa | about 6x with a 0.2 knockdown |
 
-The check script's interference analysis finds 100 overlaps and 0 collisions: the overlaps are O-rings (modeled uncompressed, so the overlap is their designed squeeze), contacts inside Blue Robotics' own thruster model, and the 4 thruster cables ending in the T200 cable entries. The hull tube, lead bars and skids match their hand-calculated volumes (the skids differ by 0.36%, which is their two bolt holes).
+Fusion's interference analysis finds 100 overlaps. The check script treats an overlap as expected only if it matches a named rule: an O-ring against its own gland or sealing face, at most 20% of the O-ring's volume (8 overlaps, largest 492 mm³, the designed squeeze of an uncompressed ring); two bodies of Blue Robotics' thruster model inside the same thruster (88); and each thruster cable entering its own thruster only, at most 600 mm³ (4, largest 423 mm³). Anything else is reported as a collision, and there are 0. The hull tube, lead bars and skids match their hand-calculated volumes (the skids differ by 0.36%, which is their two bolt holes).
 
 ### First-pass CFD
 

@@ -35,7 +35,7 @@ Priced subtotal (bought parts with a listed price): about **$2,230 to $2,310**, 
 | VH-04 | Front dome, R82.5 x 6 with rim | 1 | Cast acrylic, thermoformed or machined | |
 | VF-01 | Hull collar | 2 | 6061, CNC, black anodize | |
 | VF-02/03 | Thruster arm plate, 10 mm | 4 | 6061 plate, waterjet + drill, black anodize | |
-| VF-04 | Skid rail | 2 | HDPE bar, saw + drill | |
+| VF-04 | Skid rail, 670 x 20 x 25 | 2 | HDPE bar, saw + drill | |
 | VF-05 | Lead ballast bar, 250 x 31 x 20 | 2 | Cast or cut lead, painted | |
 | VF-06 | Tail fairing | 1 | ASA, FDM printed | |
 | VF-07 | Nose fairing ring | 1 | ASA, FDM printed | |

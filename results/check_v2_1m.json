@@ -1,0 +1,43 @@
+{
+  "generated": "2026-12-22T17:51:49",
+  "document": "Virion",
+  "document_version": 4,
+  "mass_g": 19680.3,
+  "displaced_cm3": 19788.7,
+  "envelope_cm3": 14807.6,
+  "cg_mm": [
+    301.34,
+    0.0,
+    -30.69
+  ],
+  "cb_mm": [
+    301.33,
+    0.0,
+    -6.15
+  ],
+  "lead_g": 3515.4,
+  "fixed_mass_g": {
+    "Battery 4S 15.6 Ah": 1150.0,
+    "Raspberry Pi + Navigator": 100.0,
+    "ESC x4": 120.0,
+    "Camera module": 30.0,
+    "Ethernet tether interface": 30.0,
+    "Leak sensor": 10.0
+  },
+  "wiring_g": 300.0,
+  "t200_count": 4,
+  "interference": {
+    "overlaps": 100,
+    "matched": {
+      "O-ring squeeze": 8,
+      "inside one T200 model": 88,
+      "cable end in its thruster": 4
+    },
+    "largest_mm3": {
+      "O-ring squeeze": 492.2,
+      "inside one T200 model": 13649.6,
+      "cable end in its thruster": 423.2
+    },
+    "collisions": []
+  }
+}

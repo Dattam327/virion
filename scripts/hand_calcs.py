@@ -1,11 +1,11 @@
 """Virion v2 (1 m): hand calculations behind the numbers in the README and docs/DESIGN_1m.md.
 
 Plain Python, no Fusion needed:  python3 scripts/hand_calcs.py
-Inputs are the design dimensions from build_virion_v2_1m.py and the totals printed by
-check_virion_v2_1m.py (mass, displaced volume, CG and CB). Everything here is calculated,
-not measured.
+Inputs are the design dimensions from build_virion_v2_1m.py and the results file written by
+check_virion_v2_1m.py (results/check_v2_1m.json: mass, displaced volume, CG, CB, lead mass).
+Pass another results file as the first argument. Everything here is calculated, not measured.
 """
-import math
+import json, math, os, sys
 
 G = 9.81
 # ---------------- inputs ----------------
@@ -25,10 +25,13 @@ CS = 3.53
 BORE, RAD_GROOVE_D, RAD_GROOVE_W = 152.4, 146.56, 4.75     # -256 radial, on the flange plug
 FACE_DEPTH, FACE_W = 2.54, 4.75                            # -252 face seal
 
-# from check_virion_v2_1m.py (Fusion model, lead trimmed)
-MASS_G, DISP_CM3 = 19680.0, 19789.0
-CG_X, CB_X, CG_Z, CB_Z = 301.3, 301.3, -30.7, -6.2
-LEAD_G = 2 * 155.0 * 11.34                 # two 250 x 31 x 20 mm bars
+# from check_virion_v2_1m.py, read from its results file so the numbers follow the model
+RESULTS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "check_v2_1m.json")
+with open(RESULTS) as f:
+    R = json.load(f)
+MASS_G, DISP_CM3 = R["mass_g"], R["displaced_cm3"]
+(CG_X, _, CG_Z), (CB_X, _, CB_Z) = R["cg_mm"], R["cb_mm"]
+LEAD_G = R["lead_g"]
 
 # drag (docs/CFD.md)
 U = 1.0
@@ -41,6 +44,9 @@ T200_BOLLARD_N = 51.5                      # per thruster, 16 V, Blue Robotics d
 def row(name, val, note=""):
     print("  %-46s %12s  %s" % (name, val, note))
 
+print("Model results: %s (document %s v%s, %s)" % (os.path.relpath(RESULTS), R["document"], R["document_version"], R["generated"]))
+if R["interference"]["collisions"]:
+    print("WARNING: the check found %d collisions" % len(R["interference"]["collisions"]))
 print("Design pressure at %.0f m: %.2f MPa gauge" % (DEPTH_M, P))
 
 print("\n1. Pressure hull")
@@ -91,3 +97,35 @@ total = HULL_CFD_N + fric + app
 row("whole vehicle before fairings", "%.1f N" % total, "%.0f%% of 2x T200 bollard" % (100 * total / (2 * T200_BOLLARD_N)))
 save = HULL_CFD_N - HULL_FAIRED_N
 row("fairing saving", "%.2f N" % save, "%.0f%% of hull, %.0f%% of whole vehicle" % (100 * save / HULL_CFD_N, 100 * save / total))
+
+print("\n5. Buoyancy uncertainty budget (fresh water). Every range below is an ASSUMPTION, not a measurement")
+# (item, bias g: + makes the vehicle heavier, +/- range g, basis)
+BUDGET = [
+    ("battery (not chosen; 1150 g assumed)",          0, 150, "assumed +/-150 g across 4S ~15 Ah packs"),
+    ("wiring allowance (300 g assumed)",             0, 100, "assumed +/-100 g"),
+    ("bought electronics: Pi, ESCs, camera, boards", 0, 0.2 * 290, "assumed +/-20% of 290 g"),
+    ("screw shanks, washers (only heads modeled)",   70, 20, "32 M5 shanks about 2.2 g each, estimated"),
+    ("adhesive, sealant, grease, heat shrink",       30, 30, "assumed"),
+    ("hard anodize build-up",                        20, 20, "assumed, about 1 m2 at 25 um"),
+    ("hull tube wall tolerance",                     0, 0.05 * 962.1 * 2.70, "assumed +/-5% wall on 2.60 kg tube"),
+    ("printed ASA density (solid assumed)",          0, 0.05 * 1.07 * 1190, "assumed +/-5% on about 1.2 kg of prints"),
+    ("lead bar size and density",                    0, 0.02 * LEAD_G, "assumed +/-2%"),
+    ("syntactic foam density (0.40 assumed)",        0, 0.05 * 420, "assumed +/-0.05 g/cm3 on 420 cm3"),
+    ("pool water at 25 C (0.997 g/cm3, not 1.000)",  0.003 * DISP_CM3, 0, "density of water at 25 C"),
+]
+net = DISP_CM3 - MASS_G
+bias = sum(b for _, b, _, _ in BUDGET)
+rss = math.sqrt(sum(r * r for _, _, r, _ in BUDGET))
+for name, b, r, basis in BUDGET:
+    print("  %-46s bias %+5.0f g  range +/-%4.0f g  (%s)" % (name, b, r, basis))
+low, high = net - bias - 2 * rss, net - bias + 2 * rss
+row("calculated margin (model)", "%+.0f g" % net)
+row("expected margin after biases", "%+.0f g" % (net - bias))
+row("range: biases +/- 2 x RSS (ranges as 1 sigma)", "%+.0f to %+.0f g" % (low, high))
+if low < 0:
+    shave = (100.0 - low) / (1 - RHO_FRESH / 11340.0)
+    print("  The +%.0f g margin does not cover this. The lead is the adjustment: weigh the built vehicle,\n"
+          "  then remove lead to suit (each gram removed adds %.2f g of buoyancy). Covering the low end\n"
+          "  with +100 g left over takes about %.0f g out of the %.0f g of lead, then slide the bars to re-level.\n"
+          "  At the high end, add lead instead; sea water needs about 0.55 kg more lead anyway."
+          % (net, 1 - RHO_FRESH / 11340.0, shave, LEAD_G))
