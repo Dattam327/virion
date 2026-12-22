@@ -36,12 +36,20 @@ The rear end cap, flange and electronics sled slide out of the hull as one unit,
 
 Fusion interference analysis shows 0 collisions between the Virion parts and the thrusters (the only overlaps are the O-rings, modeled uncompressed, so the overlap is their designed squeeze).
 
+## First-pass CFD
+
+![CFD velocity field at 1 m/s](renders/Virion_v2_CFD_velocity_1ms.png)
+
+An axisymmetric RANS model of the hull (OpenFOAM, k-omega SST) predicts **7.9 N of hull drag at 1 m/s** (2.0 N at 0.5 m/s, 17.8 N at 1.5 m/s), and a finer mesh changed it by 0.6%. The step where the dome meets its rim separates the flow along most of the tube. A nose ring tangent to the dome plus tapered collar fairings cut hull drag by 17%. With the thrusters, frame and skids added by hand estimate, the whole vehicle comes to about 27 N at 1 m/s, about a quarter of the two aft T200s' bollard thrust. Full method, limits and numbers: [docs/CFD.md](docs/CFD.md).
+
 ## Repo layout
 
 ```
 docs/DESIGN_1m.md            full design write-up: parts, T200 mount, checks, design choices, open items
 docs/DESIGN_compact.md       a smaller 0.5 m variant
 docs/MCP_PROMPTS_compact.md  part-by-part Fusion MCP prompts for the compact variant
+docs/CFD.md                  first-pass CFD: setup, drag results, faired variants, limits
+cfd/                         mesh generator and OpenFOAM case for the hull CFD
 scripts/build_virion_v2_1m.py       builds the full 1 m assembly in a new Fusion document
 scripts/build_virion_v2_compact.py  builds the 0.5 m variant
 renders/                     hero and exploded renders
