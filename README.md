@@ -1,0 +1,66 @@
+# Virion v2
+
+![Virion v2 hero render](renders/Virion_v2_hero.png)
+
+Virion v2 is a 1 m autonomous underwater vehicle, generated in Autodesk Fusion by an automated CAD pipeline: [Fusion MCP](https://github.com/Dattam327/fusion-mcp). A parametric build spec (`scripts/build_virion_v2_1m.py`) defines every part by coordinates, including the hull, seal glands, hole patterns, frame, thruster mounts and ballast. The pipeline runs it to generate the full assembly programmatically, verify it (volume checks against hand calculations, interference analysis, mass and balance), and export it.
+
+## At a glance
+
+| | |
+|---|---|
+| Length | 975 mm (tail to dome tip) |
+| Width / height | 423 mm across thrusters, 243 mm with skids |
+| Pressure hull | 6061-T6 tube, 6 in ID, 1/8 in wall, 620 mm long, hard anodized |
+| Seals | 2 radial AS568-256 O-rings plus an AS568-252 face seal at each end |
+| Front | Cast acrylic hemispherical dome with camera opening |
+| Propulsion | 4x Blue Robotics T200: 2 aft (surge, yaw), 2 mid (heave, roll) |
+| Electronics | Raspberry Pi + Navigator (ArduSub / BlueOS), Bar30 depth sensor, 4S 15.6 Ah battery, Ethernet tether |
+| Design depth | 20 m working |
+| Mass (calculated) | 18.45 kg dry, +0.26 kg buoyant in fresh water |
+| Trim (calculated) | CG 0.5 mm from CB along the length, BG 26 mm |
+
+## Exploded view
+
+![Virion v2 exploded view](renders/Virion_v2_exploded.png)
+
+The rear end cap, flange and electronics sled slide out of the hull as one unit, and every penetrator sits on that one cap.
+
+## Hand calculations at 20 m (0.2 MPa)
+
+| Part | Check | Calculated | Margin |
+|---|---|---|---|
+| Hull tube | Hoop stress, P·D/2t | 5.0 MPa | about 55x on yield |
+| Hull tube | Long-tube buckling, 2E/(1-ν²)·(t/D)³ | 1.31 MPa (about 130 m) | about 6.6x, governing case |
+| Rear cap | Flat plate over the seal | 8.2 MPa | about 34x |
+| Dome | Sphere buckling, 0.365E(t/R)² | 6.2 MPa | about 6x with a 0.2 knockdown |
+
+Fusion interference analysis shows 0 collisions between the Virion parts and the thrusters (the only overlaps are the O-rings, modeled uncompressed, so the overlap is their designed squeeze).
+
+## Repo layout
+
+```
+docs/DESIGN_1m.md            full design write-up: parts, T200 mount, checks, design choices, open items
+docs/DESIGN_compact.md       a smaller 0.5 m variant
+docs/MCP_PROMPTS_compact.md  part-by-part Fusion MCP prompts for the compact variant
+scripts/build_virion_v2_1m.py       builds the full 1 m assembly in a new Fusion document
+scripts/build_virion_v2_compact.py  builds the 0.5 m variant
+renders/                     hero and exploded renders
+vendor/README.md             where to get the Blue Robotics T200 CAD
+```
+
+## Rebuild it
+
+1. Install [Fusion MCP](https://github.com/Dattam327/fusion-mcp) and turn scripts on.
+2. Optional: download the T200 STEP from Blue Robotics (see `vendor/README.md`) and set `T200_STEP` at the top of the script. Without it, simple thruster envelopes are used.
+3. Ask Claude: "new_design, then run_script with scripts/build_virion_v2_1m.py, timeout 300".
+
+## Next steps
+
+- Check the O-ring glands against the Parker O-Ring Handbook (ORD 5700) tables before machining.
+- Choose the penetrator model and battery (M10 penetrators and 1.15 kg battery assumed).
+- FEA on the thruster arm plates under full T200 thrust, and collar clamp preload.
+- Vacuum leak test, then a 1.5x pressure test, then pool trim.
+
+## Credits
+
+Blue Robotics T200 geometry comes from Blue Robotics' published CAD and is not redistributed here.

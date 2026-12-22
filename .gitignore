@@ -1,0 +1,7 @@
+*.STEP
+*.step
+*.stp
+*.f3d
+*.zip
+.DS_Store
+__pycache__/
