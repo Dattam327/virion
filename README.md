@@ -2,11 +2,22 @@
 
 ![Virion v2 hero render](renders/Virion_v2_hero.png)
 
-Virion v2 is a 1 m autonomous underwater vehicle design: a 6061 pressure hull, acrylic dome, four Blue Robotics T200 thrusters and an ArduSub electronics stack, sized for 20 m working depth. The whole design is code: a parametric build spec generates the full assembly through [Fusion MCP](https://github.com/Dattam327/fusion-mcp), and a check script verifies and exports it.
+Virion v2 is the design of a 1 m underwater vehicle: a 6061 pressure hull, acrylic dome, four Blue Robotics T200 thrusters and an ArduSub electronics stack, sized for 20 m working depth. It is laid out to run tethered first, with depth and heading hold from ArduSub; autonomous navigation is a later stage. The whole design is code: a parametric build spec generates the full assembly through [Fusion MCP](https://github.com/Dattam327/fusion-mcp), and a check script verifies and exports it.
 
 ## How it works
 
 `scripts/build_virion_v2_1m.py` defines every part by coordinates: hull, seal glands, hole patterns, frame, thruster mounts and ballast. Run through Fusion MCP, it builds the assembly in a new Fusion document. `scripts/check_virion_v2_1m.py` then runs on that document: Fusion interference analysis on every body, mass, CG, displaced volume and CB from each body's volume and centroid (with its own density table), body volumes against hand calculations, and .f3d/STEP export. The hull shape was then run through an axisymmetric OpenFOAM model (`cfd/`), and the fairings it suggested were added back into the build script.
+
+## Status
+
+| Done (design and analysis) | Not done yet |
+|---|---|
+| Full assembly generated in Fusion from `scripts/build_virion_v2_1m.py` | Manufacturing and assembly |
+| Interference, mass, CG/CB, volume checks and export (`scripts/check_virion_v2_1m.py`) | Vacuum leak test, 1.5x pressure test, pool trim |
+| Pressure, seal, buoyancy, trim and drag hand calculations (`scripts/hand_calcs.py`) | Measured mass, buoyancy and drag to compare with these numbers |
+| Axisymmetric hull CFD and the fairings it led to (`cfd/`) | 3D CFD with thrusters and skids |
+| Bill of materials and a GD&T drawing of the rear end cap (`docs/`) | Drawings for the other machined parts |
+| | Autonomy software: navigation needs a DVL or acoustic positioning, and none is in the design yet |
 
 ## Results
 
@@ -24,7 +35,7 @@ Virion v2 is a 1 m autonomous underwater vehicle design: a 6061 pressure hull, a
 | Electronics | Raspberry Pi + Navigator (ArduSub / BlueOS), Bar30 depth sensor, 4S 15.6 Ah battery, Ethernet tether |
 | Design depth | 20 m working |
 | Mass (calculated) | 19.7 kg dry, +0.11 kg buoyant in fresh water (+0.60 kg in sea water) |
-| Trim (calculated) | CG 0.8 mm aft of CB (about 2° nose-up, trimmed by sliding the lead about 5 mm forward), BG 24.5 mm |
+| Trim (calculated) | CG directly under CB along the length (0.0 mm), BG 24.5 mm |
 
 ### Exploded view
 
@@ -33,6 +44,8 @@ Virion v2 is a 1 m autonomous underwater vehicle design: a 6061 pressure hull, a
 The rear end cap, flange and electronics sled slide out of the hull as one unit, and every penetrator sits on that one cap.
 
 ### Hand calculations at 20 m (0.2 MPa)
+
+All of these come from `python3 scripts/hand_calcs.py`, which also prints the O-ring squeeze and fill, buoyancy and trim sensitivities and the drag build-up.
 
 | Part | Check | Calculated | Margin |
 |---|---|---|---|
@@ -59,7 +72,11 @@ docs/CFD.md                  first-pass CFD: setup, drag results, faired variant
 cfd/                         mesh generator and OpenFOAM case for the hull CFD
 scripts/build_virion_v2_1m.py       builds the full 1 m assembly in a new Fusion document
 scripts/check_virion_v2_1m.py       interference, mass/CG/CB, hand-calc volume checks and export on the built model
+scripts/hand_calcs.py               pressure, O-ring gland, buoyancy, trim and drag hand calculations
+scripts/draw_end_cap.py             draws the VH-03 rear end cap drawing
 scripts/build_virion_v2_compact.py  builds the 0.5 m variant
+docs/BOM.md                  bill of materials with Blue Robotics list prices
+docs/drawings/               VH-03 rear end cap drawing with GD&T (PDF, PNG)
 renders/                     hero and exploded renders
 vendor/README.md             where to get the Blue Robotics T200 CAD
 ```
@@ -73,7 +90,7 @@ vendor/README.md             where to get the Blue Robotics T200 CAD
 
 ## Next steps
 
-- Check the O-ring glands against the Parker O-Ring Handbook (ORD 5700) tables before machining.
+- Check the O-ring glands against the Parker O-Ring Handbook (ORD 5700) tables before machining. As modeled, the radial glands give 17% squeeze and 71% fill, and the face seal 28% squeeze and 81% fill, so the face groove is the one to look at first.
 - Choose the penetrator model and battery (M10 penetrators and 1.15 kg battery assumed).
 - FEA on the thruster arm plates under full T200 thrust, and collar clamp preload.
 - Vacuum leak test, then a 1.5x pressure test, then pool trim.

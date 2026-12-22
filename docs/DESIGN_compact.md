@@ -1,4 +1,4 @@
-# Virion v2: compact AUV design package
+# Virion v2: compact underwater vehicle design package
 
 A smaller 0.5 m variant of Virion v2, designed in Fusion.
 Date: 2026-12-22. Units: mm. Axes: X forward (bow at +X), Y port, Z up. The rear end cap is at x = -20 and the window is at x = 422.

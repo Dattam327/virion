@@ -1,4 +1,4 @@
-# Virion v2 compact AUV: builds every custom part in Autodesk Fusion.
+# Virion v2 compact underwater vehicle: builds every custom part in Autodesk Fusion.
 #
 # How to run with Fusion MCP:
 #   1. Start Fusion with FUSION_MCP_ALLOW_SCRIPTS=1, run the FusionMCP add-in.

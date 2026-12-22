@@ -1,6 +1,6 @@
 # Virion v2 (1 m): design package
 
-A 1 m AUV generated in Autodesk Fusion through [Fusion MCP](https://github.com/Dattam327/fusion-mcp). Ratings below are design targets and hand-calculated values. This is a new design from 2026-12-22, separate from the original Virion that started in June 2025.
+A 1 m underwater vehicle design generated in Autodesk Fusion through [Fusion MCP](https://github.com/Dattam327/fusion-mcp). Ratings below are design targets and hand-calculated values. This is a new design from 2026-12-22, separate from the original Virion that started in June 2025.
 
 Files:
 - Renders: `../renders/Virion_v2_hero.png`, `../renders/Virion_v2_exploded.png`
@@ -17,7 +17,7 @@ Axes: X forward (dome at +X), Y port, Z up. Units: mm.
 | Design depth | 20 m working (2 bar gauge) | Calculated margins in section 4 |
 | Mass | under 20 kg | 19.7 kg dry (estimate) |
 | Buoyancy | slightly positive, fails safe | +0.11 kg in fresh water. +0.60 kg in sea water, so add about 0.5 kg of lead to get back to about +0.1 kg |
-| Trim | CG directly below CB | CG is 0.8 mm aft of CB, about 2° nose-up; sliding the 3.5 kg of lead about 5 mm forward zeroes it. BG = 24.5 mm |
+| Trim | CG directly below CB | CG directly under CB along the length (0.0 mm) after moving the lead 5 mm forward. BG = 24.5 mm |
 | Control | depth, heading, surge | 4x T200: 2 aft horizontal (surge, yaw) and 2 mid vertical (heave, roll) |
 | Service | open the hull in minutes | The rear cap, flange and electronics sled slide out as one unit |
 
@@ -46,10 +46,12 @@ Axes: X forward (dome at +X), Y port, Z up. Units: mm.
 
 ## 3. Checks in Fusion (2026-12-22)
 - **Interference analysis** (`scripts/check_virion_v2_1m.py`): 100 overlaps, 0 collisions. The overlaps are the O-rings (modeled uncompressed, so the overlap is their designed squeeze), contacts inside Blue Robotics' own thruster model, and the 4 thruster cables ending in the T200 cable entries.
-- **Mass and balance** (`scripts/check_virion_v2_1m.py`): mass from each body's volume and centroid with the script's density table (6061 2.70, lead 11.34, HDPE 0.95, ASA 1.07, PETG 1.27, syntactic foam 0.40 g/cm³), plus fixed estimates for bought parts (battery 1.15 kg, Pi + Navigator 0.10 kg, ESCs 0.12 kg, wiring 0.30 kg, each T200 344 g in air and 188 cm³ displaced). Displaced volume is the sealed hull envelope (14.81 L) plus every external part. Result: 19.68 kg against 19.79 L, so +0.11 kg in fresh water. CG x 300.5 mm, CB x 301.3 mm, BG 24.5 mm.
+- **Mass and balance** (`scripts/check_virion_v2_1m.py`): mass from each body's volume and centroid with the script's density table (6061 2.70, lead 11.34, HDPE 0.95, ASA 1.07, PETG 1.27, syntactic foam 0.40 g/cm³), plus fixed estimates for bought parts (battery 1.15 kg, Pi + Navigator 0.10 kg, ESCs 0.12 kg, wiring 0.30 kg, each T200 344 g in air and 188 cm³ displaced). Displaced volume is the sealed hull envelope (14.81 L) plus every external part. Result: 19.68 kg against 19.79 L, so +0.11 kg in fresh water. CG and CB both at x 301.3 mm, BG 24.5 mm. Before the last lead move the CG was 0.8 mm aft of the CB (about 2° nose-up); moving both lead bars 5 mm forward (x 420 to 670) levels it.
 - **Volumes against hand calculations:** hull tube 962.11 cm³ both ways, lead bars 155.00 cm³, skids 333.8 against 335.0 cm³ (the two M5 holes).
 
 ## 4. Pressure calculations (hand calcs at 20 m, 0.2 MPa)
+
+Reproduced by `python3 ../scripts/hand_calcs.py`.
 
 | Part | Check | Result | Margin |
 |---|---|---|---|
@@ -63,14 +65,15 @@ Axes: X forward (dome at +X), Y port, Z up. Units: mm.
 2. **Two radial O-rings plus a face seal at each end.** The radial seals are redundant. The face seal is sized so that external pressure pushes the ring onto the groove ID.
 3. **Everything leaves through one cap.** The rear cap, flange and sled come out together, and all penetrators sit on one face, which keeps leak points in one place for inspection.
 4. **The thrusters mount straight onto arm plates** using the T200's own pattern and its 49 mm face-to-axis offset, so no adapters are needed. The vertical pair sits near the CB, so heave doesn't pitch the vehicle.
-5. **Trim is designed in, not fixed in the pool.** The first mass pass put the CG 55 mm aft of the CB with BG only about 24 mm, which would have pitched it steeply nose-up (atan(55/24) is roughly 65°, though that small-offset estimate overstates large angles). Moving the battery and lead forward and adding tail foam brought it to within about 1 mm. Sliding the lead along the skids handles fine trim.
+5. **Trim is designed in, not fixed in the pool.** The first mass pass put the CG 55 mm aft of the CB with BG only about 24 mm, which would have pitched it steeply nose-up (atan(55/24) is roughly 65°, though that small-offset estimate overstates large angles). Moving the battery and lead forward and adding tail foam brought it to within 1 mm, and a final 5 mm lead move levels it. Sensitivities from `scripts/hand_calcs.py`: sliding the lead 5.6 mm moves the CG 1 mm, and a battery 300 g heavier than assumed would leave the vehicle 0.19 kg negative in fresh water, so the lead would come down by that much. Sliding the lead along the skids handles fine trim.
 6. **What it can't do yet:** navigate on its own. GPS doesn't work underwater, so long-range autonomy needs a DVL or acoustic positioning. Pool tests use the tether.
 7. **Test plan before any depth claim:** a vacuum leak test through the vent at -0.5 bar for 15 min, then a pressure test to 1.5x (30 m equivalent), then pool trim and depth and heading hold.
 
 8. **Fairings from the CFD.** A first-pass axisymmetric CFD of the hull ([CFD.md](CFD.md)) showed the step from the dome up to the Ø194 rim separating the flow along most of the tube. A printed nose ring tangent to the dome plus 20° ramps on the collars and lips cut predicted hull drag from 7.9 N to 6.6 N at 1 m/s (17%). The ramps alone only gave 5%, so the nose ring does most of the work. For the whole vehicle (about 27 N at 1 m/s with hand-estimated thruster, frame and skid drag) the saving is about 5%, so the next drag target is the mid thrusters, which sit side-on to the flow.
 
 ## 6. Open items
-- Verify O-ring glands (AS568-256 radial, -252 face) against the Parker ORD 5700 tables before machining.
+- Verify O-ring glands (AS568-256 radial, -252 face) against the Parker ORD 5700 tables before machining. As modeled: radial gland depth 2.92 mm (17% squeeze, 71% fill); face groove 2.54 x 4.75 mm (28% squeeze, 81% fill). The face groove is the tighter of the two.
+- Drawings for the other machined parts (VH-03 rear end cap is done: `drawings/VH-03_rear_end_cap.pdf`). Bill of materials: [BOM.md](BOM.md).
 - Pick the actual penetrator model (M10 assumed) and the battery (1.15 kg assumed).
 - Collar clamp preload, and an FEA check of the arm plates under full T200 thrust.
 - Fairing retention: the collar and lip fairings are split rings; pick bonded or clip retention. Run the CFD again in 3D with the thrusters and skids.

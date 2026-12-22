@@ -1,4 +1,4 @@
-# Virion v2 (1 m) production-style AUV: builds the whole vehicle in a NEW Fusion document.
+# Virion v2 (1 m) underwater vehicle: builds the whole vehicle in a NEW Fusion document.
 #
 # Run with Fusion MCP (scripts enabled): run_script with this file's text, timeout_s 300.
 # Uses the Blue Robotics T200 STEP at T200_STEP below (not included in this repo; see vendor/README.md)
@@ -307,7 +307,7 @@ for s in (1, -1):
 c = new_comp("VF-05 Ballast keel", frame)
 for s in (1, -1):
     # 2 bars, 250 x 31 x 20 mm, about 1.76 kg each; position trimmed so CG sits over CB
-    slab(c, 2, -113, -133, lambda sk, s=s: poly(sk, [(415, s * 4, -113), (665, s * 4, -113), (665, s * 35, -113), (415, s * 35, -113)]), "Lead ballast bar", mat="lead")
+    slab(c, 2, -113, -133, lambda sk, s=s: poly(sk, [(420, s * 4, -113), (670, s * 4, -113), (670, s * 35, -113), (420, s * 35, -113)]), "Lead ballast bar", mat="lead")
 
 # =========================================================
 # 3. Tail fairing (flooded, ASA)
