@@ -23,9 +23,6 @@ def mesh(case):
     b=open(pm+'boundary').read(); m=re.search(r'hull\s*\{[^}]*nFaces\s+(\d+);\s*startFace\s+(\d+);',b)
     nf,sf=int(m.group(1)),int(m.group(2))
     return pts,faces,own,sf,nf
-def cellcentres(pts,faces,own,ncell):
-    # approximate cell centre = mean of face centres of all faces owned/neighboured; use owner-only mean of points
-    return None
 def drag(case, t, rho=1000.0, nu=1e-6, wedge=5.0):
     pts,faces,own,sf,nf=mesh(case)
     d=f'{case}/{t}'
@@ -33,9 +30,9 @@ def drag(case, t, rho=1000.0, nu=1e-6, wedge=5.0):
     hf=faces[sf:sf+nf]; ho=own[sf:sf+nf]
     fp=pts[hf]; fc=fp.mean(1); Sf=0.5*np.cross(fp[:,2]-fp[:,0],fp[:,3]-fp[:,1])
     A=np.linalg.norm(Sf,axis=1); n=Sf/A[:,None]
-    # cell centre of owner: mean of its 8 points = face points + opposite face; approximate with centroid of all faces of the cell
-    # build from structured knowledge: use all faces owned by cell (internal) - cheap alternative: read C via writeCellCentres not available; compute
-    own_all=own; nb=None
+    # Cell centres are not written by this OpenFOAM run, so approximate each one as the
+    # mean of its face centres (owner and neighbour lists). Needed for wall distance y.
+    own_all=own
     cc=np.zeros((U.shape[0],3)); cnt=np.zeros(U.shape[0])
     allfc=pts[faces].mean(1)
     np.add.at(cc,own_all,allfc); np.add.at(cnt,own_all,1)

@@ -2,9 +2,15 @@
 
 ![Virion v2 hero render](renders/Virion_v2_hero.png)
 
-Virion v2 is a 1 m autonomous underwater vehicle, generated in Autodesk Fusion by an automated CAD pipeline: [Fusion MCP](https://github.com/Dattam327/fusion-mcp). A parametric build spec (`scripts/build_virion_v2_1m.py`) defines every part by coordinates, including the hull, seal glands, hole patterns, frame, thruster mounts and ballast. The pipeline runs it to generate the full assembly programmatically, verify it (volume checks against hand calculations, interference analysis, mass and balance), and export it.
+Virion v2 is a 1 m autonomous underwater vehicle design: a 6061 pressure hull, acrylic dome, four Blue Robotics T200 thrusters and an ArduSub electronics stack, sized for 20 m working depth. The whole design is code: one parametric build spec generates, checks and exports the full assembly through [Fusion MCP](https://github.com/Dattam327/fusion-mcp).
 
-## At a glance
+## How it works
+
+`scripts/build_virion_v2_1m.py` defines every part by coordinates: hull, seal glands, hole patterns, frame, thruster mounts and ballast. Run through Fusion MCP, it builds the assembly in a new Fusion document, then checks it (volumes against hand calculations, interference analysis, mass and balance) and exports it. The hull shape was then run through an axisymmetric OpenFOAM model (`cfd/`), and the fairings it suggested were added back into the build script.
+
+## Results
+
+### At a glance
 
 | | |
 |---|---|
@@ -20,13 +26,13 @@ Virion v2 is a 1 m autonomous underwater vehicle, generated in Autodesk Fusion b
 | Mass (calculated) | 19.6 kg dry, +0.18 kg buoyant in fresh water |
 | Trim (calculated) | CG 0.5 mm from CB along the length, BG about 24 mm |
 
-## Exploded view
+### Exploded view
 
 ![Virion v2 exploded view](renders/Virion_v2_exploded.png)
 
 The rear end cap, flange and electronics sled slide out of the hull as one unit, and every penetrator sits on that one cap.
 
-## Hand calculations at 20 m (0.2 MPa)
+### Hand calculations at 20 m (0.2 MPa)
 
 | Part | Check | Calculated | Margin |
 |---|---|---|---|
@@ -37,7 +43,7 @@ The rear end cap, flange and electronics sled slide out of the hull as one unit,
 
 Fusion interference analysis shows 0 collisions between the Virion parts and the thrusters (the only overlaps are the O-rings, modeled uncompressed, so the overlap is their designed squeeze).
 
-## First-pass CFD
+### First-pass CFD
 
 ![CFD velocity field at 1 m/s](renders/Virion_v2_CFD_velocity_1ms.png)
 
@@ -57,7 +63,7 @@ renders/                     hero and exploded renders
 vendor/README.md             where to get the Blue Robotics T200 CAD
 ```
 
-## Rebuild it
+## Build it
 
 1. Install [Fusion MCP](https://github.com/Dattam327/fusion-mcp) and turn scripts on.
 2. Optional: download the T200 STEP from Blue Robotics (see `vendor/README.md`) and set `T200_STEP` at the top of the script. Without it, simple thruster envelopes are used.

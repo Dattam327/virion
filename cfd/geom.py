@@ -35,11 +35,10 @@ def faired_profile(rc=0.004, rv=0.004, ang=20.0, nose=False):
     m=1e-3; tn=np.tan(np.radians(ang)); Rt=79.375
     xs=np.arange(0,620.001,0.5)
     r=np.full_like(xs,Rt)
-    feats=[(-40,0,97 if False else 97),(30,70,95),(260,300,95),(620,642,97)]
+    feats=[(-40,0,97),(30,70,95),(260,300,95),(620,642,97)]
     for a,b,H in feats:
         r=np.maximum(r,H-tn*np.maximum(np.maximum(a-xs,xs-b),0))
-    # aft lip: from (0,97) ramp fore
-    # simplify: keep points where slope changes
+    # keep only the points where the slope changes
     keep=[0]
     s=np.diff(r)
     for k in range(1,len(xs)-1):
@@ -48,7 +47,7 @@ def faired_profile(rc=0.004, rv=0.004, ang=20.0, nose=False):
     env=[(xs[k],r[k]) for k in keep]
     th0=np.arccos(82.5/97.0); tp=(642+82.5*np.sin(th0),82.5*np.cos(th0))
     pts=[(-250,EPS/m),(-250,40),(-40,101),(-4,101),(-4,97)]+env+([(620,97),(642,97),tp] if nose else [(620,97),(642,97),(642,82.5)])
-    # remove duplicates
+    # drop points closer than 1 mm to the previous one
     out=[pts[0]]
     for p in pts[1:]:
         if np.hypot(p[0]-out[-1][0],p[1]-out[-1][1])>1.0: out.append(p)
