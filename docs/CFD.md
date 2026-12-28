@@ -50,11 +50,10 @@ Appendage CdA is about 0.036 m² (Hoerner-style coefficients). Drag at 1 m/s:
 
 T200 bollard thrust is 5.25 kgf (51.5 N) forward at 16 V, per Blue Robotics. A 4S pack runs 14.8 V nominal, so expect somewhat less, and thrust also falls as forward speed rises. 1.0 m/s is comfortable. 1.5 m/s is near the top end.
 
-## Limits
-- 2D axisymmetric steady RANS. Separation off sharp steps is only approximate in RANS.
-- Appendage drag is a hand estimate (about ±30%) and is larger than the hull's own drag.
-- The tail fairing is modelled solid. The real one is flooded, with slots.
-- Not validated. Next step is a 3D run with the thrusters and skids, then a tow or pool coast-down test.
+## Model assumptions
+- 2D axisymmetric steady RANS (k-omega SST).
+- Appendage drag is a hand estimate (about ±30%).
+- The tail fairing is modelled solid; the real one is flooded, with slots.
 
 ## Reproduce
 The mesh generator and case files are in `../cfd/`. With OpenFOAM v1912 sourced:

@@ -99,7 +99,7 @@ Verify in Fusion: after building, run `get_body_properties` on each body with ma
 4. **Why vertical thrusters near the CB?** Thrust there changes depth without pitching the nose.
 5. **Why HDPE?** It's near-neutral in water, easy to machine, won't corrode, and absorbs knocks against the pool wall.
 6. **Why slightly positive buoyancy?** It fails safe. A dead vehicle floats to the surface.
-7. **Why a tether?** GPS doesn't work underwater and radio dies within centimetres. For pool testing, Ethernet gives live video, logs and a kill switch. Untethered autonomy (DVL or acoustic positioning) is the expensive next step.
+7. **Why a tether?** GPS doesn't work underwater and radio dies within centimetres. For pool testing, Ethernet gives live video, logs and a kill switch.
 8. **What would you test first?** A dry vacuum leak test through the vent plug: pull about -0.5 bar and watch for 15 min. Then sink it empty with ballast, then a powered pool test with logged depth and heading.
 
 ## 7. Build order (6 to 8 weeks)

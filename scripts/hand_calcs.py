@@ -3,7 +3,7 @@
 Plain Python, no Fusion needed:  python3 scripts/hand_calcs.py
 Inputs are the design dimensions from build_virion_v2_1m.py and the results file written by
 check_virion_v2_1m.py (results/check_v2_1m.json: mass, displaced volume, CG, CB, lead mass).
-Pass another results file as the first argument. Everything here is calculated, not measured.
+Pass another results file as the first argument. All values are calculated from the model.
 """
 import json, math, os, sys
 

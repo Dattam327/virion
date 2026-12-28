@@ -15,9 +15,9 @@ Prices are Blue Robotics list prices in USD as shown on bluerobotics.com in Dece
 | 10 | WetLink penetrator (M10) | Blue Robotics | $13.00 to $20.00 | $130.00 to $200.00 | modeled |
 | 1 | Low-light HD USB camera | Blue Robotics | $125.00 | $125.00 | 30 g |
 | 1 | Fathom tether with WetLink connector | Blue Robotics (length sets price) | from $350.00 | from $350.00 | not counted |
-| 1 | 4S battery, 15.6 Ah assumed | not chosen yet | | | 1,150 g assumed |
-| 1 | Leak sensor | not priced | | | 10 g |
-| 1 | Tether interface board | not priced | | | 30 g |
+| 1 | 4S battery, 15.6 Ah assumed | to select | | | 1,150 g assumed |
+| 1 | Leak sensor | to quote | | | 10 g |
+| 1 | Tether interface board | to quote | | | 30 g |
 | 2 | AS568-256 O-ring, 70A nitrile (radial, per end) x 2 ends | any AS568 supplier | | | |
 | 2 | AS568-252 O-ring, 70A nitrile (face seal) | any AS568 supplier | | | |
 | 32 | M5 socket head cap screw, SS316 (cap, dome, collars) | any | | | modeled |
